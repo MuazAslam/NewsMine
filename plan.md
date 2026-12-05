@@ -34,7 +34,17 @@ All six problems are solved as a connected pipeline of 8 modules, where the outp
 
 The Microsoft News Dataset (MIND-small) contains real anonymized user behavior logs from Microsoft News over one week (Nov 9-15, 2019).
 
-### 2.1 Raw Files
+### 2.1 Download Links
+
+Download the MIND-small dataset and extract into the project root:
+
+- **MINDsmall_train**: https://mind201910small.blob.core.windows.net/release/MINDsmall_train.zip
+- **MINDsmall_dev**: https://mind201910small.blob.core.windows.net/release/MINDsmall_dev.zip
+- **MIND official page**: https://msnews.github.io (requires accepting Microsoft Research licence)
+
+After downloading and extracting, you should have `MINDsmall_train/` and `MINDsmall_dev/` folders in the project root.
+
+### 2.2 Raw Files
 
 | File | Location | Contents |
 |------|----------|----------|
@@ -45,7 +55,7 @@ The Microsoft News Dataset (MIND-small) contains real anonymized user behavior l
 | `MINDsmall_*/entity_embedding.vec` | Project root | Entity embeddings (not used in this project) |
 | `MINDsmall_*/relation_embedding.vec` | Project root | Relation embeddings (not used in this project) |
 
-### 2.2 Key Dataset Facts (from Module 1)
+### 2.3 Key Dataset Facts (from Module 1)
 
 | Metric | Value |
 |--------|-------|
@@ -63,7 +73,7 @@ The Microsoft News Dataset (MIND-small) contains real anonymized user behavior l
 | Median text length | 37 words |
 | Time range | Nov 9-15, 2019 |
 
-### 2.3 Data Format Details
+### 2.4 Data Format Details
 
 **news.tsv** (tab-separated, no header, quoting disabled):
 ```
