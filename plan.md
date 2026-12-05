@@ -39,9 +39,19 @@ The Microsoft News Dataset (MIND-small) contains real anonymized user behavior l
 Download the MIND-small dataset and extract into the project root:
 
 - **Official MIND Dataset Page**: https://msnews.github.io/
-- Download **MINDsmall_train.zip** and **MINDsmall_dev.zip** from the MIND-small section on that page (requires accepting Microsoft Research licence)
 
-After downloading and extracting, you should have `MINDsmall_train/` and `MINDsmall_dev/` folders in the project root.
+**Important**: We use **MIND-small** (NOT the full MIND dataset). On the official page, scroll down to the section that says *"we release a small version of the MIND dataset"* and download these two links:
+- **Training Set** (MIND-small)
+- **Validation Set** (MIND-small)
+
+Do NOT download the full MIND training/validation/test sets listed at the top of the page.
+
+**Login required**: Clicking the download links redirects to Hugging Face (dataset `yjw1029/MIND`). You will see an "Access restricted" error. To fix this:
+1. Create a free account on https://huggingface.co/ (or log in if you already have one)
+2. Go back to the download link — it will now let you access the dataset
+3. Accept the Microsoft Research License Terms on the MIND page before downloading
+
+After downloading and extracting, place the folders in the project root so you have `MINDsmall_train/` and `MINDsmall_dev/`.
 
 ### 2.2 Raw Files
 
