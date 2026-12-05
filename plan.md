@@ -38,9 +38,8 @@ The Microsoft News Dataset (MIND-small) contains real anonymized user behavior l
 
 Download the MIND-small dataset and extract into the project root:
 
-- **MINDsmall_train**: https://mind201910small.blob.core.windows.net/release/MINDsmall_train.zip
-- **MINDsmall_dev**: https://mind201910small.blob.core.windows.net/release/MINDsmall_dev.zip
-- **MIND official page**: https://msnews.github.io (requires accepting Microsoft Research licence)
+- **Official MIND Dataset Page**: https://msnews.github.io/
+- Download **MINDsmall_train.zip** and **MINDsmall_dev.zip** from the MIND-small section on that page (requires accepting Microsoft Research licence)
 
 After downloading and extracting, you should have `MINDsmall_train/` and `MINDsmall_dev/` folders in the project root.
 
