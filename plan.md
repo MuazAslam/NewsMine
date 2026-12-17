@@ -415,7 +415,7 @@ Each module has specific metrics to report:
 | Module | Status | Notebook | Notes |
 |--------|--------|----------|-------|
 | 1 Data Preparation | COMPLETED | Module_1_Data_Preparation.ipynb | All 5 parquets saved, metrics exported |
-| 2 Duplicate Detection | TODO | — | Next up |
+| 2 Duplicate Detection | COMPLETED | Module_2_Duplicate_Detection.ipynb | 33,123 pairs, 1,219 groups, LSH F1=0.97 |
 | 3 Stream Handling | TODO | — | |
 | 4 Topic Grouping | TODO | — | |
 | 5 Pattern Discovery | TODO | — | Depends on Module 4 clusters |
