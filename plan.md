@@ -55,14 +55,17 @@ After downloading and extracting, place the folders in `data/raw/` so you have `
 
 ### 2.2 Raw Files
 
+The original MIND TSV files have been converted to properly labeled CSVs with headers and cleaned:
+- Timestamps normalized to consistent `MM/DD/YYYY HH:MM:SS AM/PM` format (train split had mixed 12/24-hour formats)
+- Empty abstracts (~5%) filled with title text for better downstream shingling
+- Unused columns (url, entities, embeddings) removed
+
 | File | Location | Contents |
 |------|----------|----------|
-| `MINDsmall_train/news.tsv` | `data/raw/` | 51,282 article rows (news_id, category, subcategory, title, abstract, url, entities) |
-| `MINDsmall_train/behaviors.tsv` | `data/raw/` | 156,965 user impression rows (impression_id, user_id, time, history, impressions) |
-| `MINDsmall_dev/news.tsv` | `data/raw/` | 42,416 article rows |
-| `MINDsmall_dev/behaviors.tsv` | `data/raw/` | 73,152 user impression rows |
-| `MINDsmall_*/entity_embedding.vec` | `data/raw/` | Entity embeddings (not used in this project) |
-| `MINDsmall_*/relation_embedding.vec` | `data/raw/` | Relation embeddings (not used in this project) |
+| `MINDsmall_train/news.csv` | `data/raw/` | 51,282 article rows (news_id, category, subcategory, title, abstract) |
+| `MINDsmall_train/behaviors.csv` | `data/raw/` | 156,965 user impression rows (impression_id, user_id, time, history, impressions) |
+| `MINDsmall_dev/news.csv` | `data/raw/` | 42,416 article rows |
+| `MINDsmall_dev/behaviors.csv` | `data/raw/` | 73,152 user impression rows |
 
 ### 2.3 Key Dataset Facts (from Module 1)
 
@@ -108,15 +111,11 @@ DM/
   data/
     raw/                             # Raw MIND dataset (gitignored)
       MINDsmall_train/
-        news.tsv
-        behaviors.tsv
-        entity_embedding.vec
-        relation_embedding.vec
+        news.csv
+        behaviors.csv
       MINDsmall_dev/
-        news.tsv
-        behaviors.tsv
-        entity_embedding.vec
-        relation_embedding.vec
+        news.csv
+        behaviors.csv
     processed/                       # Output from Module 1 (parquet files, gitignored)
       news_clean.parquet
       term_counts.parquet
