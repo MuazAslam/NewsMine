@@ -51,18 +51,18 @@ Do NOT download the full MIND training/validation/test sets listed at the top of
 2. Go back to the download link — it will now let you access the dataset
 3. Accept the Microsoft Research License Terms on the MIND page before downloading
 
-After downloading and extracting, place the folders in the project root so you have `MINDsmall_train/` and `MINDsmall_dev/`.
+After downloading and extracting, place the folders in `data/raw/` so you have `data/raw/MINDsmall_train/` and `data/raw/MINDsmall_dev/`.
 
 ### 2.2 Raw Files
 
 | File | Location | Contents |
 |------|----------|----------|
-| `MINDsmall_train/news.tsv` | Project root | 51,282 article rows (news_id, category, subcategory, title, abstract, url, entities) |
-| `MINDsmall_train/behaviors.tsv` | Project root | 156,965 user impression rows (impression_id, user_id, time, history, impressions) |
-| `MINDsmall_dev/news.tsv` | Project root | 42,416 article rows |
-| `MINDsmall_dev/behaviors.tsv` | Project root | 73,152 user impression rows |
-| `MINDsmall_*/entity_embedding.vec` | Project root | Entity embeddings (not used in this project) |
-| `MINDsmall_*/relation_embedding.vec` | Project root | Relation embeddings (not used in this project) |
+| `MINDsmall_train/news.tsv` | `data/raw/` | 51,282 article rows (news_id, category, subcategory, title, abstract, url, entities) |
+| `MINDsmall_train/behaviors.tsv` | `data/raw/` | 156,965 user impression rows (impression_id, user_id, time, history, impressions) |
+| `MINDsmall_dev/news.tsv` | `data/raw/` | 42,416 article rows |
+| `MINDsmall_dev/behaviors.tsv` | `data/raw/` | 73,152 user impression rows |
+| `MINDsmall_*/entity_embedding.vec` | `data/raw/` | Entity embeddings (not used in this project) |
+| `MINDsmall_*/relation_embedding.vec` | `data/raw/` | Relation embeddings (not used in this project) |
 
 ### 2.3 Key Dataset Facts (from Module 1)
 
@@ -105,34 +105,43 @@ Columns: impression_id, user_id, time, history (past clicks), impressions (shown
 
 ```
 DM/
-  MINDsmall_train/                   # Raw dataset (train split)
-    news.tsv
-    behaviors.tsv
-    entity_embedding.vec
-    relation_embedding.vec
-  MINDsmall_dev/                     # Raw dataset (dev split)
-    news.tsv
-    behaviors.tsv
-    entity_embedding.vec
-    relation_embedding.vec
-  data/processed/                    # Output from Module 1 (parquet files)
-    news_clean.parquet
-    term_counts.parquet
-    click_histories.parquet
-    sessions.parquet
-    click_stream.parquet
-  results/                           # Metrics and outputs from each module
+  data/
+    raw/                             # Raw MIND dataset (gitignored)
+      MINDsmall_train/
+        news.tsv
+        behaviors.tsv
+        entity_embedding.vec
+        relation_embedding.vec
+      MINDsmall_dev/
+        news.tsv
+        behaviors.tsv
+        entity_embedding.vec
+        relation_embedding.vec
+    processed/                       # Output from Module 1 (parquet files, gitignored)
+      news_clean.parquet
+      term_counts.parquet
+      click_histories.parquet
+      sessions.parquet
+      click_stream.parquet
+  notebooks/                         # All Jupyter notebooks
+    Module_1_Data_Preparation.ipynb    # Module 1 (COMPLETED)
+    Module_2_Duplicate_Detection.ipynb # Module 2 (COMPLETED)
+    Module_3_Stream_Handling.ipynb     # Module 3 (TODO)
+    Module_4_Topic_Grouping.ipynb      # Module 4 (TODO)
+    Module_5_Pattern_Discovery.ipynb   # Module 5 (TODO)
+    Module_6_Story_Ranking.ipynb       # Module 6 (TODO)
+    Module_7_Recommendation.ipynb      # Module 7 (TODO)
+  docs/                              # Project documents
+    NewsMine_...pdf                     # Project proposal
+  results/                           # Metrics and outputs from each module (gitignored)
     prep_metrics.json
-  Module_1_Data_Preparation.ipynb    # Module 1 notebook (COMPLETED)
-  Module_2_Duplicate_Detection.ipynb # Module 2 notebook (TODO)
-  Module_3_Stream_Handling.ipynb     # Module 3 notebook (TODO)
-  Module_4_Topic_Grouping.ipynb      # Module 4 notebook (TODO)
-  Module_5_Pattern_Discovery.ipynb   # Module 5 notebook (TODO)
-  Module_6_Story_Ranking.ipynb       # Module 6 notebook (TODO)
-  Module_7_Recommendation.ipynb      # Module 7 notebook (TODO)
+    dedup_metrics.json
+    duplicate_pairs.parquet
+    duplicate_groups.parquet
   Module_8_Streamlit_App/            # Module 8 app (TODO)
-  NewsMine_...pdf                    # Project proposal document
   plan.md                           # This file
+  .gitignore
+  requirements.txt
 ```
 
 ---
@@ -182,7 +191,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 1: Data Preparation [COMPLETED]
 
-**Notebook**: `Module_1_Data_Preparation.ipynb`
+**Notebook**: `notebooks/Module_1_Data_Preparation.ipynb`
 **Status**: DONE
 
 **What it does**:
@@ -213,9 +222,10 @@ Module 8: Streamlit app reads everything from results/
 
 ---
 
-### Module 2: Duplicate Detection [TODO]
+### Module 2: Duplicate Detection [COMPLETED]
 
-**Notebook**: `Module_2_Duplicate_Detection.ipynb`
+**Notebook**: `notebooks/Module_2_Duplicate_Detection.ipynb`
+**Status**: DONE
 **Input**: `data/processed/news_clean.parquet`
 **Output**: `results/duplicate_groups.parquet`, `results/duplicate_pairs.parquet`, `results/dedup_metrics.json`
 
@@ -247,7 +257,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 3: Data Stream Handling [TODO]
 
-**Notebook**: `Module_3_Stream_Handling.ipynb`
+**Notebook**: `notebooks/Module_3_Stream_Handling.ipynb`
 **Input**: `data/processed/click_stream.parquet` (8.5M events)
 **Output**: `results/stream_metrics.json`, reservoir sample, Bloom filter stats
 
@@ -268,7 +278,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 4: Topic Grouping [TODO]
 
-**Notebook**: `Module_4_Topic_Grouping.ipynb`
+**Notebook**: `notebooks/Module_4_Topic_Grouping.ipynb`
 **Input**: `data/processed/news_clean.parquet`, `data/processed/term_counts.parquet`
 **Output**: `results/topic_clusters.parquet`, `results/topic_metrics.json`
 
@@ -290,7 +300,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 5: Pattern Discovery [TODO]
 
-**Notebook**: `Module_5_Pattern_Discovery.ipynb`
+**Notebook**: `notebooks/Module_5_Pattern_Discovery.ipynb`
 **Input**: `data/processed/click_histories.parquet`, topic clusters from Module 4
 **Output**: `results/frequent_itemsets.json`, `results/association_rules.json`, `results/pattern_metrics.json`
 
@@ -311,7 +321,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 6: Story Ranking [TODO]
 
-**Notebook**: `Module_6_Story_Ranking.ipynb`
+**Notebook**: `notebooks/Module_6_Story_Ranking.ipynb`
 **Input**: `data/processed/click_histories.parquet`, `data/processed/sessions.parquet`
 **Output**: `results/pagerank_scores.parquet`, `results/ranking_metrics.json`
 
@@ -330,7 +340,7 @@ Module 8: Streamlit app reads everything from results/
 
 ### Module 7: Recommendation [TODO]
 
-**Notebook**: `Module_7_Recommendation.ipynb`
+**Notebook**: `notebooks/Module_7_Recommendation.ipynb`
 **Input**: `data/processed/news_clean.parquet`, `data/processed/click_histories.parquet`, `data/processed/sessions.parquet`
 **Output**: `results/recommendation_metrics.json`, `results/recommendations_sample.json`
 
@@ -414,8 +424,8 @@ Each module has specific metrics to report:
 
 | Module | Status | Notebook | Notes |
 |--------|--------|----------|-------|
-| 1 Data Preparation | COMPLETED | Module_1_Data_Preparation.ipynb | All 5 parquets saved, metrics exported |
-| 2 Duplicate Detection | COMPLETED | Module_2_Duplicate_Detection.ipynb | 33,123 pairs, 1,219 groups, LSH F1=0.97 |
+| 1 Data Preparation | COMPLETED | notebooks/Module_1_Data_Preparation.ipynb | All 5 parquets saved, metrics exported |
+| 2 Duplicate Detection | COMPLETED | notebooks/Module_2_Duplicate_Detection.ipynb | 33,123 pairs, 1,219 groups, LSH F1=0.97 |
 | 3 Stream Handling | TODO | — | |
 | 4 Topic Grouping | TODO | — | |
 | 5 Pattern Discovery | TODO | — | Depends on Module 4 clusters |

@@ -1,9 +1,8 @@
 # Raw MIND dataset
-MINDsmall_train/
-MINDsmall_dev/
+data/raw/
 
 # Processed data and results
-data/
+data/processed/
 results/
 
 # Python
