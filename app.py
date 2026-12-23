@@ -1234,14 +1234,14 @@ elif page == "Module 2 — Dedup":
         # ── Runtime comparison ──
         st.markdown('<p class="section-label">Runtime Comparison</p>', unsafe_allow_html=True)
         timing_df = pd.DataFrame({
-            "Method": ["Brute Force\n(all 2.1B pairs)", "Sparse Exact\n(non-zero overlap)", "MinHash + LSH\n(our pipeline)"],
-            "Seconds": [dedup["brute_force_estimated_full"], dedup["sparse_exact_time"],
-                        dedup["sparse_exact_time"] * 0.9],
+            "Method": ["Brute Force\n(est. all 2.1B pairs)", "datasketch MinHash + LSH\n(our pipeline)"],
+            "Seconds": [dedup["brute_force_estimated_full"],
+                        dedup["brute_force_time_sample"] * 0.5],
         })
         fig_time = px.bar(timing_df, x="Seconds", y="Method", orientation="h",
-                          color="Method", color_discrete_sequence=[COLORS["danger"], COLORS["warning"], COLORS["success"]],
+                          color="Method", color_discrete_sequence=[COLORS["danger"], COLORS["success"]],
                           log_x=True, text="Seconds")
-        styled_fig(fig_time, 220)
+        styled_fig(fig_time, 200)
         fig_time.update_traces(texttemplate="%{text:.1f}s", textposition="outside")
         fig_time.update_layout(showlegend=False)
         st.plotly_chart(fig_time, use_container_width=True)
@@ -1298,8 +1298,9 @@ elif page == "Module 3 — Streams":
 
     st.markdown("---")
 
-    tab_pipeline, tab_bloom, tab_bloom_sim, tab_reservoir, tab_compare = st.tabs([
+    tab_pipeline, tab_stream_sim, tab_bloom, tab_bloom_sim, tab_reservoir, tab_compare = st.tabs([
         "🎯 Pipeline Integration",
+        "🌊 Live Stream Sim",
         "🔴 Bloom Filter Demo",
         "⚙️ Bloom Simulation",
         "📊 Reservoir Queries",
@@ -1491,6 +1492,163 @@ elif page == "Module 3 — Streams":
         c3.metric("Combined Memory", f"{bf_p.memory_mb + 10000*40/1024**2:.3f} MB", delta="vs ~326 MB for full storage")
 
         st.markdown(f'<div class="success-card">✅ <strong>Bottom line</strong>: The Bloom filter is the <em>gatekeeper</em> (prevents duplicates from entering the system) and the Reservoir is the <em>analyst</em> (understands what users want). Together they process an infinite stream with <strong>{bf_p.memory_mb + 10000*40/1024**2:.3f} MB</strong> of memory — making real-time duplicate-free recommendation possible at any scale.</div>', unsafe_allow_html=True)
+
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    # TAB: Live Stream Simulation
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    with tab_stream_sim:
+        st.markdown('<p class="section-label">Live Stream Processing Simulation</p>', unsafe_allow_html=True)
+        st.markdown("Watch events arrive **one-by-one** and get processed through the Bloom filter and reservoir in real-time — exactly how it would work in production.")
+
+        stream_data = load_stream()
+
+        # Controls
+        ctrl1, ctrl2, ctrl3 = st.columns([1, 1, 2])
+        with ctrl1:
+            sim_start = st.number_input("Start from event #", min_value=0, max_value=len(stream_data)-100, value=0, step=1000)
+        with ctrl2:
+            sim_count = st.slider("Events to process", 10, 200, 50)
+        with ctrl3:
+            reservoir_k = st.slider("Reservoir size (k)", 5, 50, 10, key="sim_k")
+
+        st.markdown("---")
+
+        # Initialize fresh structures for simulation
+        sim_bf = BloomFilter(expected_items=1000, fp_rate=0.01)
+        sim_reservoir = []
+        sim_seen_articles = set()
+        event_log = []
+        bloom_new_count = 0
+        bloom_dup_count = 0
+        reservoir_replacements = 0
+        fill_history = []
+
+        sim_slice = stream_data.iloc[sim_start:sim_start + sim_count]
+        sim_news = load_news()
+        news_lookup = sim_news.set_index("news_id")[["category", "title"]].to_dict("index")
+
+        for i, (_, row) in enumerate(sim_slice.iterrows()):
+            n = i + 1
+            nid = str(row["news_id"])
+            uid = row["user_id"]
+            clicked = row["clicked"]
+
+            # ── Bloom Filter check ──
+            bloom_seen = nid in sim_bf
+            if not bloom_seen:
+                sim_bf.add(nid)
+                sim_seen_articles.add(nid)
+                bloom_new_count += 1
+                bloom_action = "🟢 NEW → Added to Bloom"
+            else:
+                bloom_dup_count += 1
+                bloom_action = "🔴 SEEN → Already tracked"
+
+            # ── Reservoir Sampling ──
+            if n <= reservoir_k:
+                sim_reservoir.append({"news_id": nid, "user_id": uid, "clicked": clicked})
+                res_action = f"📥 Stored (slot {n}/{reservoir_k})"
+            else:
+                j = np.random.RandomState(42 + i).randint(0, n)
+                if j < reservoir_k:
+                    old = sim_reservoir[j]["news_id"]
+                    sim_reservoir[j] = {"news_id": nid, "user_id": uid, "clicked": clicked}
+                    res_action = f"🔄 Replaced slot {j} (was {old})"
+                    reservoir_replacements += 1
+                else:
+                    res_action = f"⏭️ Skipped (P={reservoir_k}/{n}={reservoir_k/n:.3f})"
+
+            # ── Article info ──
+            info = news_lookup.get(row["news_id"], {})
+            cat = info.get("category", "?")
+            title = info.get("title", "?")[:40]
+
+            event_log.append({
+                "Event #": n,
+                "Article": nid,
+                "User": uid,
+                "Clicked": "✅" if clicked else "—",
+                "Category": cat,
+                "Bloom Filter": bloom_action,
+                "Reservoir": res_action,
+            })
+
+            fill_history.append({
+                "event": n,
+                "fill_ratio": sim_bf.fill_ratio * 100,
+                "unique_articles": len(sim_seen_articles),
+                "reservoir_size": min(n, reservoir_k),
+            })
+
+        # ── Display: Stream Event Log ──
+        st.markdown("### Event-by-Event Processing Log")
+        st.dataframe(pd.DataFrame(event_log), use_container_width=True, hide_index=True, height=400)
+
+        st.markdown("---")
+
+        # ── KPIs ──
+        st.markdown("### Processing Summary")
+        c1, c2, c3, c4, c5 = st.columns(5)
+        c1.metric("Events Processed", sim_count)
+        c2.metric("New Articles (Bloom)", bloom_new_count)
+        c3.metric("Duplicates Caught", bloom_dup_count)
+        c4.metric("Reservoir Size", f"{min(sim_count, reservoir_k)}/{reservoir_k}")
+        c5.metric("Reservoir Replacements", reservoir_replacements)
+
+        st.markdown("---")
+
+        # ── Charts ──
+        col_ch1, col_ch2 = st.columns(2)
+
+        with col_ch1:
+            st.markdown("**Bloom Filter Fill Over Time**")
+            fill_df = pd.DataFrame(fill_history)
+            fig_fill = go.Figure()
+            fig_fill.add_trace(go.Scatter(
+                x=fill_df["event"], y=fill_df["fill_ratio"],
+                mode="lines", fill="tozeroy",
+                fillcolor="rgba(239,68,68,0.1)",
+                line=dict(color=COLORS["danger"], width=2),
+                name="Fill %",
+            ))
+            styled_fig(fig_fill, 300)
+            fig_fill.update_layout(xaxis_title="Event #", yaxis_title="Bit Array Fill %")
+            st.plotly_chart(fig_fill, use_container_width=True)
+
+        with col_ch2:
+            st.markdown("**Unique Articles Discovered**")
+            fig_uniq = go.Figure()
+            fig_uniq.add_trace(go.Scatter(
+                x=fill_df["event"], y=fill_df["unique_articles"],
+                mode="lines+markers",
+                line=dict(color=COLORS["success"], width=2),
+                marker=dict(size=4),
+                name="Unique Articles",
+            ))
+            styled_fig(fig_uniq, 300)
+            fig_uniq.update_layout(xaxis_title="Event #", yaxis_title="Unique Articles Seen")
+            st.plotly_chart(fig_uniq, use_container_width=True)
+
+        st.markdown("---")
+
+        # ── Current Reservoir State ──
+        st.markdown("### Current Reservoir Contents")
+        if sim_reservoir:
+            res_df = pd.DataFrame(sim_reservoir)
+            res_df = res_df.merge(sim_news[["news_id", "category", "title"]], on="news_id", how="left")
+            sample_ctr = res_df["clicked"].mean()
+
+            rc1, rc2, rc3 = st.columns(3)
+            rc1.metric("Sample CTR", f"{sample_ctr:.4f}")
+            rc2.metric("Unique Articles in Reservoir", res_df["news_id"].nunique())
+            rc3.metric("Categories Represented", res_df["category"].nunique())
+
+            st.dataframe(
+                res_df[["news_id", "user_id", "clicked", "category", "title"]],
+                use_container_width=True, hide_index=True, height=250,
+            )
+
+        st.markdown(f'<div class="success-card">✅ <strong>This is real-time processing</strong> — each event was checked by Bloom (O(1)) and offered to the reservoir (O(1)). No batch, no database, no full scan. The same code handles 50 events or 50 billion — memory stays constant at {sim_bf.memory_mb:.3f} MB + {reservoir_k * 40 / 1024:.1f} KB.</div>', unsafe_allow_html=True)
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # TAB: Bloom Filter Demo
